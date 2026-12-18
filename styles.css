@@ -430,3 +430,21 @@ button{font-family:inherit;color:inherit;}
 @keyframes coopPulse{0%,100%{opacity:.75}50%{opacity:1}}
 @media (max-width:720px){.coop-code-row b{font-size:24px;}}
 
+
+/* ================= ADS optics: red-dot reticle + 2x scope mask ================= */
+.crosshair.hide{opacity:0 !important;}
+.dot-sight{position:absolute;left:50%;top:50%;width:0;height:0;z-index:11;opacity:0;transition:opacity .08s linear;}
+.dot-sight.on{opacity:1;}
+.dot-sight i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#ff4433;box-shadow:0 0 5px rgba(255,96,70,.95),0 0 12px rgba(255,52,36,.8),0 0 26px rgba(255,40,24,.45);}
+.dot-sight i::after{content:'';position:absolute;left:2px;top:2px;width:2px;height:2px;border-radius:50%;background:#ffe9de;}
+.scope-mask{position:absolute;inset:0;z-index:12;pointer-events:none;opacity:0;transition:opacity .07s linear;background:radial-gradient(circle 37vmin at 50% 50%, rgba(0,0,0,0) 0, rgba(0,0,0,0) 92%, rgba(0,0,0,.6) 96.5%, #000 99.4%, #000 100%);}
+.scope-mask.on{opacity:1;}
+.scope-lens{position:absolute;left:50%;top:50%;width:74vmin;height:74vmin;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 50%, rgba(120,220,255,.03) 0%, rgba(6,14,18,.04) 58%, rgba(0,0,0,.5) 100%);box-shadow:0 0 0 2px rgba(150,200,225,.32),0 0 0 6px rgba(0,0,0,.65),inset 0 0 60px rgba(0,0,0,.8),inset 0 0 22px rgba(90,200,255,.16);}
+.scope-lens .sc-h{position:absolute;left:5%;right:5%;top:50%;height:1px;background:linear-gradient(90deg,rgba(255,200,110,0),rgba(255,200,110,.72) 14%,rgba(255,200,110,.72) 86%,rgba(255,200,110,0));}
+.scope-lens .sc-v{position:absolute;top:5%;bottom:5%;left:50%;width:1px;background:linear-gradient(180deg,rgba(255,200,110,0),rgba(255,200,110,.72) 14%,rgba(255,200,110,.72) 86%,rgba(255,200,110,0));}
+.scope-lens .sc-ring{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:1px solid rgba(255,200,110,.42);}
+.scope-lens .sc-dot{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:#ffcf6a;box-shadow:0 0 8px rgba(255,200,100,.95),0 0 18px rgba(255,170,60,.5);}
+.scope-lens .sc-tick{position:absolute;left:50%;top:50%;height:1px;width:10px;margin-left:-5px;background:rgba(255,200,110,.62);}
+.scope-lens .sc-t1{transform:translateY(-36px);} .scope-lens .sc-t2{transform:translateY(-72px);width:14px;margin-left:-7px;} .scope-lens .sc-t3{transform:translateY(-108px);}
+.scope-lens .sc-t4{transform:translateY(36px);} .scope-lens .sc-t5{transform:translateY(72px);width:14px;margin-left:-7px;} .scope-lens .sc-t6{transform:translateY(108px);}
+.sc-zoom{position:absolute;left:50%;top:calc(50% + 39.5vmin);transform:translateX(-50%);font-family:var(--font-display);font-size:10px;letter-spacing:.34em;color:rgba(255,200,110,.78);text-shadow:0 0 12px rgba(255,170,60,.5);white-space:nowrap;}
