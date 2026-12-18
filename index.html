@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#05080f" />
   <title>DAWNBREAK · 破晓协议 — 2K EDITION</title>
-  <meta name="description" content="DAWNBREAK 破晓协议 — 打开浏览器即玩的 2K 第一人称恐怖竞技场 FPS。四重长夜、128 轮、四位噩梦主宰，支持双人组队。别等天亮，今天，做第一束光。" />
+  <meta name="description" content="DAWNBREAK 破晓协议 — 打开浏览器即玩的 2K 第一人称恐怖竞技场 FPS。四重长夜、128 轮、四位噩梦主宰，支持三人组队。别等天亮，今天，做第一束光。" />
   <meta property="og:title" content="DAWNBREAK · 破晓协议 — 2K EDITION" />
-  <meta property="og:description" content="别等天亮。今天，做第一束光。四重长夜、128 轮、三把武器、九种强化、四位恐怖主宰、双人组队——打开即玩。" />
+  <meta property="og:description" content="别等天亮。今天，做第一束光。四重长夜、128 轮、三把武器、九种强化、四位恐怖主宰、三人组队——打开即玩。" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305080f'/%3E%3Cpath d='M32 9l5.2 16.4L54 32l-16.8 6.6L32 55l-5.2-16.4L10 32l16.8-6.6z' fill='%23ffd27a'/%3E%3Ccircle cx='32' cy='32' r='4.2' fill='%23fff4d6'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
@@ -163,7 +163,7 @@
                 <span class="cta-arrow">→</span>
               </button>
               <button id="btnCoop" class="cta-btn coop-cta">
-                <span class="cta-copy"><b>组队守夜</b><em>CO-OP · 2 PLAYERS</em></span>
+                <span class="cta-copy"><b>组队守夜</b><em>CO-OP · 3 PLAYERS</em></span>
                 <span class="cta-arrow">⇄</span>
               </button>
               <div class="menu-meta" id="menuMeta"></div>
@@ -303,9 +303,9 @@
     <section id="coopOverlay" class="screen coop hidden">
       <div class="coop-panel glass">
         <div class="coop-head">
-          <div class="kicker"><i></i><span>CO-OP · 双人组队</span></div>
+          <div class="kicker"><i></i><span>CO-OP · 三人组队</span></div>
           <h2 id="coopTitle">并肩守夜</h2>
-          <p id="coopHint">创建队伍，把房间号或邀请链接发给队友；队友输入房间号即可加入同一战场。</p>
+          <p id="coopHint">创建队伍，把房间号或邀请链接发给最多两位队友；三人各守一方，一起走完四重长夜。</p>
         </div>
         <div class="coop-lobby" id="coopLobby">
           <div class="coop-row">
@@ -316,16 +316,17 @@
             </div>
           </div>
           <div id="coopLobbyMsg" class="coop-lobby-msg">未连接 · 创建或加入一个房间</div>
-          <p class="coop-tip">组队通过公共 MQTT 中继联网；房主开战后队友同步进入战场。单人模式不受影响。</p>
+          <p class="coop-tip">一队三人（1 房主 + 2 队友），通过公共 MQTT 中继联网；房主开战时至少 1 位队友就绪即可出发。队友使用自己的武器与技能，命中由房主统一结算。</p>
         </div>
         <div class="coop-room hidden" id="coopRoom">
           <div class="coop-code-row">
             <span>房间号</span><b id="coopCode">-----</b>
             <button id="btnCoopCopy" class="ghost-btn">复制邀请链接</button>
           </div>
-          <div id="coopPeerLine" class="coop-peer-line">等待队友加入…</div>
+          <div id="coopPeerLine" class="coop-peer-line">同行者·青 · 等待加入…</div>
+          <div id="coopPeerLine2" class="coop-peer-line">同行者·紫 · 等待加入…</div>
           <div class="coop-actions">
-            <button id="btnCoopStart" class="cta-btn compact"><span class="cta-copy"><b>开始组队战斗</b><em>IGNITE TOGETHER</em></span></button>
+            <button id="btnCoopStart" class="cta-btn compact"><span class="cta-copy"><b id="coopStartLabel">开始组队战斗</b><em>IGNITE TOGETHER</em></span></button>
             <button id="btnCoopBack" class="ghost-btn wide">返回主菜单</button>
           </div>
         </div>
