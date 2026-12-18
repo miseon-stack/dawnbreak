@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#05080f" />
+  <title>DAWNBREAK · 破晓协议 — 2K EDITION</title>
+  <meta name="description" content="DAWNBREAK 破晓协议 — 打开浏览器即玩的 2K 第一人称恐怖竞技场 FPS。三重长夜、每关 60 轮、三位噩梦主宰。别等天亮，今天，做第一束光。" />
+  <meta property="og:title" content="DAWNBREAK · 破晓协议 — 2K EDITION" />
+  <meta property="og:description" content="别等天亮。今天，做第一束光。三重长夜、180 轮、三把武器、九种强化、三位恐怖主宰——打开即玩。" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305080f'/%3E%3Cpath d='M32 9l5.2 16.4L54 32l-16.8 6.6L32 55l-5.2-16.4L10 32l16.8-6.6z' fill='%23ffd27a'/%3E%3Ccircle cx='32' cy='32' r='4.2' fill='%23fff4d6'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="is-loading">
+  <div id="app">
+    <canvas id="game" tabindex="0" aria-label="DAWNBREAK game viewport"></canvas>
+
+    <!-- screen-space feedback layers -->
+    <div id="vignette" class="vignette"></div>
+    <div id="chronoFx" class="chrono-fx"><i></i></div>
+    <div id="flash" class="flash"></div>
+    <div id="speedlines" class="speedlines"></div>
+
+    <!-- ============================== HUD ============================== -->
+    <div id="hud" class="hud hidden" aria-hidden="true">
+      <div class="hud-top">
+        <div class="hud-block hud-wave">
+          <div class="hud-kicker"><span id="hudWaveEn">STAGE I · WAVE 01</span><em id="hudWaveTotal">/ 60</em></div>
+          <div class="hud-wave-line"><span class="hud-cn" id="hudWaveName">余烬</span></div>
+          <div class="hud-sub" id="hudWaveSub">EMBERS</div>
+        </div>
+
+        <div class="hud-center-top">
+          <div class="hud-core">
+            <div class="hud-core-head"><span id="hudCoreLabel">长明灯 · 在线</span><b id="hudCorePct">100</b></div>
+            <div class="meter core-meter"><i id="coreFill"></i><u style="left:50%"></u></div>
+          </div>
+          <div id="bossBar" class="boss-bar hidden">
+            <div class="boss-head">
+              <div class="boss-name"><span id="bossCn">夜冕</span><em id="bossEn">NOCTURNE</em></div>
+              <div class="boss-phase" id="bossPhaseLabel">形态一 · 蚀光</div>
+            </div>
+            <div class="meter boss-meter"><i id="bossFill"></i><u style="left:33%"></u><u style="left:66%"></u></div>
+          </div>
+          <div class="hud-objective" id="hudObjective">剩余敌人 <b id="hudRemain">0</b></div>
+        </div>
+
+        <div class="hud-block hud-score">
+          <div class="hud-kicker"><span>SCORE · 得分</span></div>
+          <div class="score-number" id="hudScore">000000</div>
+          <div class="hud-score-row">
+            <span>行动时长 <b id="hudTime">00:00</b></span>
+            <span class="chain" id="hudChainWrap">连击 <b id="hudChain">×1.0</b></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- crosshair -->
+      <div id="crosshair" class="crosshair">
+        <i class="ch-dot"></i>
+        <i class="ch-line ch-t"></i><i class="ch-line ch-b"></i><i class="ch-line ch-l"></i><i class="ch-line ch-r"></i>
+      </div>
+      <div id="hitmarker" class="hitmarker"><i></i><i></i><i></i><i></i></div>
+      <div id="reloadWrap" class="reload-wrap hidden"><span id="reloadText">协议重构中</span><div class="meter"><i id="reloadFill"></i></div></div>
+      <div id="indicators" class="indicators"></div>
+      <div id="floaters" class="floaters"></div>
+
+      <!-- banners -->
+      <div id="banner" class="banner"></div>
+
+      <!-- bottom hud -->
+      <div class="hud-bottom">
+        <div class="radar-wrap">
+          <canvas id="radar" width="200" height="200"></canvas>
+          <div class="radar-label">AEGIS SPIRE · 雷达</div>
+        </div>
+
+        <div class="vitals">
+          <div class="vital-block shield-block">
+            <div class="vital-head"><span>SHIELD · 护盾</span><b id="hudShield">75</b></div>
+            <div class="meter shield-meter"><i id="shieldFill"></i></div>
+          </div>
+          <div class="vital-block health-block">
+            <div class="vital-head"><span>VITALS · 生命</span><b id="hudHealth">100</b></div>
+            <div class="meter health-meter"><i id="healthFill"></i></div>
+          </div>
+        </div>
+
+        <div class="abilities">
+          <div class="ability" id="abilityChrono" style="--col: var(--cyan)">
+            <div class="ab-ring"><i></i><span class="ab-icon">◈</span></div>
+            <div class="ab-meta"><b>Q</b><span>时间凝滞</span><em id="chronoTxt">就绪</em></div>
+          </div>
+          <div class="ability" id="abilityDash" style="--col: var(--amber)">
+            <div class="ab-ring"><i></i><span class="ab-icon">≫</span></div>
+            <div class="ab-meta"><b>C</b><span>相位冲刺</span><em id="dashTxt">就绪</em></div>
+          </div>
+        </div>
+
+        <div class="weapon-panel">
+          <div class="weapon-kicker"><span id="weaponEn">PULSE RIFLE</span><span class="weapon-tier" id="weaponLevel">MK I</span></div>
+          <div class="weapon-name" id="weaponName">脉冲步枪</div>
+          <div class="ammo-row">
+            <span class="ammo-mag" id="ammoMag">36</span>
+            <span class="ammo-sep">/</span>
+            <span class="ammo-reserve">∞</span>
+            <span class="ammo-hint" id="ammoHint"></span>
+          </div>
+          <div class="weapon-slots">
+            <button class="wslot" data-weapon="pulse"><b>1</b><span>脉冲步枪</span></button>
+            <button class="wslot" data-weapon="corona"><b>2</b><span>日冕霰弹</span></button>
+            <button class="wslot" data-weapon="rail"><b>3</b><span>奇点磁轨</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================== MENU ============================== -->
+    <section id="screenMenu" class="screen menu hidden">
+      <div class="menu-inner">
+        <div class="menu-top">
+          <div class="brand-mark"><span class="bm-star">✦</span><span class="bm-word" id="brandTitleInline">DAWNBREAK</span></div>
+          <div class="menu-top-right">
+            <button class="ghost-btn" id="btnQualityMenu"><span class="dot"></span><span id="qualityMenuLabel">2K 原生</span></button>
+            <button class="ghost-btn" id="btnSoundMenu"><span class="dot"></span><span id="soundMenuLabel">音效开启</span></button>
+          </div>
+        </div>
+
+        <div class="menu-main">
+          <div class="menu-copy">
+            <div class="kicker"><i></i><span id="menuKicker">青冥古观 · 长明灯告急</span></div>
+            <h1 class="hero-title">
+              <span class="hero-word" id="menuTitle">DAWNBREAK</span>
+              <span class="hero-edition" id="menuEdition">2K EDITION</span>
+            </h1>
+            <div class="hero-cn-row">
+              <span class="hero-cn" id="menuCn">破晓协议</span>
+              <span class="hero-latin" id="menuLatin">HODIE · PRIMUM LUMEN</span>
+            </div>
+            <div class="tagline">
+              <div class="tagline-zh" id="menuTaglineZh">别等天亮。今天，做第一束光。</div>
+              <div class="tagline-en" id="menuTaglineEn">DON'T WAIT FOR DAWN. BE THE FIRST LIGHT.</div>
+            </div>
+            <p class="menu-intro" id="menuIntro"></p>
+
+            <div class="menu-cta-row">
+              <button id="btnStart" class="cta-btn">
+                <span class="cta-glow"></span>
+                <span class="cta-copy"><b id="menuCta">点燃黎明</b><em id="menuCtaSub">IGNITE THE DAWN</em></span>
+                <span class="cta-arrow">→</span>
+              </button>
+              <div class="menu-meta" id="menuMeta"></div>
+            </div>
+            <div class="menu-hint" id="menuHint"></div>
+          </div>
+
+          <aside class="menu-side">
+            <div class="brief-card">
+              <div class="brief-title"><span class="brief-glyph">✦</span><span id="menuBriefTitle">行动简报</span><em>FIELD BRIEF</em></div>
+              <div class="brief-list" id="menuBrief"></div>
+              <div class="brief-quote">“<span id="menuQuote">别等天亮。今天，做第一束光。</span>”</div>
+            </div>
+            <div class="controls-card">
+              <div class="brief-title small"><span id="controlsTitle">操作指南</span><em>CONTROLS</em></div>
+              <div class="controls-grid" id="menuControls"></div>
+            </div>
+          </aside>
+        </div>
+
+        <div class="menu-foot">
+          <span id="menuCredit">AEGIS WORKS · BUILT FROM SCRATCH ON THREE.JS</span>
+          <span class="foot-right"><i></i> 2K NATIVE <i></i> THREE.JS <i></i> ZERO ASSETS · 100% PROCEDURAL</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== PAUSE ============================== -->
+    <section id="screenPause" class="screen pause hidden">
+      <div class="pause-panel glass">
+        <div class="pause-head">
+          <div class="kicker"><i></i><span id="pauseKicker">稍作停顿</span></div>
+          <h2 id="pauseTitle">长夜暂歇</h2>
+          <p id="pauseSubtitle"></p>
+        </div>
+        <div class="pause-grid">
+          <div class="pause-settings">
+            <div class="panel-title" id="pauseSettingsTitle">设置</div>
+            <label class="slider-row"><span id="sensLabel">鼠标灵敏度</span><input id="rngSens" type="range" min="0.3" max="2.5" step="0.05" /><b id="rngSensVal">1.00</b></label>
+            <label class="slider-row"><span id="masterLabel">主音量</span><input id="rngMaster" type="range" min="0" max="1" step="0.02" /><b id="rngMasterVal">80</b></label>
+            <label class="slider-row"><span id="musicLabel">音乐音量</span><input id="rngMusic" type="range" min="0" max="1" step="0.02" /><b id="rngMusicVal">70</b></label>
+            <div class="quality-row">
+              <span id="qualityLabel">渲染画质</span>
+              <div class="seg" id="qualitySeg"></div>
+            </div>
+            <div class="quality-row">
+              <span id="adsModeLabel">开镜方式</span>
+              <div class="seg" id="adsModeSeg"></div>
+            </div>
+            <div class="pause-toggles">
+              <button class="ghost-btn" id="btnSoundPause"><span class="dot"></span><span id="soundPauseLabel">音效开启</span></button>
+              <span class="render-info" id="renderInfo">2560 × 1440</span>
+            </div>
+            <div class="pause-actions">
+              <button id="btnResume" class="cta-btn compact"><span class="cta-copy"><b id="pauseResume">回到火线</b></span></button>
+              <button id="btnRestartPause" class="ghost-btn wide">重新开始</button>
+              <button id="btnQuit" class="ghost-btn wide">离开古观</button>
+            </div>
+          </div>
+          <div class="pause-controls">
+            <div class="panel-title" id="pauseControlsTitle">操作指南</div>
+            <div class="controls-grid" id="pauseControls"></div>
+            <div class="pause-tip" id="pauseTip"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== UPGRADE ============================== -->
+    <section id="screenUpgrade" class="screen upgrade hidden">
+      <div class="upgrade-head">
+        <div class="kicker"><i></i><span id="upgKicker">火种 · 添薪</span></div>
+        <h2 id="upgTitle">选择你的火种</h2>
+        <p id="upgSubtitle"></p>
+      </div>
+      <div class="upgrade-cards" id="upgradeCards"></div>
+      <div class="upgrade-foot">
+        <span id="upgHint"></span>
+        <span class="upgrade-pickhint" id="upgPickHint">按下 1 / 2 / 3 或点击卡牌</span>
+      </div>
+    </section>
+
+    <!-- ============================== BOSS CINEMATIC ============================== -->
+    <div id="bossCine" class="boss-cine hidden" aria-hidden="true">
+      <div class="cine-bars"></div>
+      <div class="cine-inner">
+        <div class="cine-warning"><i></i><span id="cineWarning">警报 · 长夜正在收束</span><i></i></div>
+        <div class="cine-name">
+          <span class="cine-cn" id="cineCn">夜冕</span>
+          <span class="cine-en" id="cineEn">NOCTURNE</span>
+        </div>
+        <div class="cine-title" id="cineTitle">长夜之王</div>
+        <div class="cine-desc" id="cineDesc"></div>
+      </div>
+    </div>
+
+    <!-- ============================== VICTORY ============================== -->
+    <section id="screenVictory" class="screen result victory hidden">
+      <div class="result-glow sun"></div>
+      <div class="result-inner">
+        <div class="kicker center"><i></i><span id="vicKicker"></span><i></i></div>
+        <div class="result-hero">
+          <span class="result-cn" id="vicTitle">破晓</span>
+          <span class="result-en" id="vicEn">DAYBREAK</span>
+        </div>
+        <p class="result-sub" id="vicSubtitle"></p>
+        <blockquote class="result-quote" id="vicQuote"></blockquote>
+        <div class="stats-row" id="vicStats"></div>
+        <div class="rank-row"><span class="rank-label" id="vicRankLabel">执火者评级</span><span class="rank-badge" id="vicRank">S</span><span class="rank-desc" id="vicRankDesc"></span></div>
+        <div class="result-actions">
+          <button id="btnVictoryAgain" class="cta-btn"><span class="cta-copy"><b id="vicCta">再燃一局</b><em id="vicCtaSub">REKINDLE</em></span><span class="cta-arrow">→</span></button>
+          <button id="btnVictoryMenu" class="ghost-btn wide">回到标题</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== DEFEAT ============================== -->
+    <section id="screenDefeat" class="screen result defeat hidden">
+      <div class="result-glow ember"></div>
+      <div class="result-inner">
+        <div class="kicker center"><i></i><span id="defKicker"></span><i></i></div>
+        <div class="result-hero">
+          <span class="result-cn" id="defTitle">火种未熄</span>
+          <span class="result-en" id="defEn">STILL BURNING</span>
+        </div>
+        <p class="result-sub" id="defSubtitle"></p>
+        <blockquote class="result-quote" id="defQuote"></blockquote>
+        <div class="stats-row" id="defStats"></div>
+        <div class="result-actions">
+          <button id="btnDefeatAgain" class="cta-btn"><span class="cta-copy"><b id="defCta">重新点燃</b><em id="defCtaSub">REIGNITE</em></span><span class="cta-arrow">→</span></button>
+          <button id="btnDefeatMenu" class="ghost-btn wide">回到标题</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== LOADING ============================== -->
+    <div id="screenLoading" class="screen loading">
+      <div class="load-inner">
+        <div class="load-star">✦</div>
+        <div class="load-title">DAWNBREAK</div>
+        <div class="load-sub">破晓协议 · 2K EDITION</div>
+        <div class="load-bar"><i></i></div>
+        <div class="load-note" id="loadNote">正在点燃第一束光…</div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <script src="./game.js"></script>
+</body>
+</html>
