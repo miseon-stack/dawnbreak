@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#05080f" />
   <title>DAWNBREAK · 破晓协议 — 2K EDITION</title>
-  <meta name="description" content="DAWNBREAK 破晓协议 — 打开浏览器即玩的 2K 第一人称恐怖竞技场 FPS。三重长夜、每关 60 轮、三位噩梦主宰。别等天亮，今天，做第一束光。" />
+  <meta name="description" content="DAWNBREAK 破晓协议 — 打开浏览器即玩的 2K 第一人称恐怖竞技场 FPS。四重长夜、240 轮、四位噩梦主宰，支持双人组队。别等天亮，今天，做第一束光。" />
   <meta property="og:title" content="DAWNBREAK · 破晓协议 — 2K EDITION" />
-  <meta property="og:description" content="别等天亮。今天，做第一束光。三重长夜、180 轮、三把武器、九种强化、三位恐怖主宰——打开即玩。" />
+  <meta property="og:description" content="别等天亮。今天，做第一束光。四重长夜、240 轮、三把武器、九种强化、四位恐怖主宰、双人组队——打开即玩。" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305080f'/%3E%3Cpath d='M32 9l5.2 16.4L54 32l-16.8 6.6L32 55l-5.2-16.4L10 32l16.8-6.6z' fill='%23ffd27a'/%3E%3Ccircle cx='32' cy='32' r='4.2' fill='%23fff4d6'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
@@ -93,7 +93,11 @@
           </div>
           <div class="ability" id="abilityDash" style="--col: var(--amber)">
             <div class="ab-ring"><i></i><span class="ab-icon">≫</span></div>
-            <div class="ab-meta"><b>C</b><span>相位冲刺</span><em id="dashTxt">就绪</em></div>
+            <div class="ab-meta"><b>V</b><span>相位冲刺</span><em id="dashTxt">就绪</em></div>
+          </div>
+          <div class="ability" id="abilitySlide" style="--col: var(--cyan)">
+            <div class="ab-ring"><i></i><span class="ab-icon">⌁</span></div>
+            <div class="ab-meta"><b>C</b><span>滑铲</span><em id="slideTxt">就绪</em></div>
           </div>
         </div>
 
@@ -148,6 +152,10 @@
                 <span class="cta-glow"></span>
                 <span class="cta-copy"><b id="menuCta">点燃黎明</b><em id="menuCtaSub">IGNITE THE DAWN</em></span>
                 <span class="cta-arrow">→</span>
+              </button>
+              <button id="btnCoop" class="cta-btn coop-cta">
+                <span class="cta-copy"><b>组队守夜</b><em>CO-OP · 2 PLAYERS</em></span>
+                <span class="cta-arrow">⇄</span>
               </button>
               <div class="menu-meta" id="menuMeta"></div>
             </div>
@@ -281,6 +289,47 @@
         </div>
       </div>
     </section>
+
+    <!-- ============================== CO-OP ============================== -->
+    <section id="coopOverlay" class="screen coop hidden">
+      <div class="coop-panel glass">
+        <div class="coop-head">
+          <div class="kicker"><i></i><span>CO-OP · 双人组队</span></div>
+          <h2 id="coopTitle">并肩守夜</h2>
+          <p id="coopHint">创建队伍，把房间号或邀请链接发给队友；队友输入房间号即可加入同一战场。</p>
+        </div>
+        <div class="coop-lobby" id="coopLobby">
+          <div class="coop-row">
+            <button id="btnCoopHost" class="cta-btn compact"><span class="cta-copy"><b>创建队伍</b><em>HOST A TEAM</em></span></button>
+            <div class="coop-join-box">
+              <input id="coopRoomInput" maxlength="5" placeholder="输入 5 位房间号" autocomplete="off" spellcheck="false" />
+              <button id="btnCoopJoin" class="ghost-btn">加入队伍</button>
+            </div>
+          </div>
+          <div id="coopLobbyMsg" class="coop-lobby-msg">未连接 · 创建或加入一个房间</div>
+          <p class="coop-tip">组队通过公共 MQTT 中继联网；房主开战后队友同步进入战场。单人模式不受影响。</p>
+        </div>
+        <div class="coop-room hidden" id="coopRoom">
+          <div class="coop-code-row">
+            <span>房间号</span><b id="coopCode">-----</b>
+            <button id="btnCoopCopy" class="ghost-btn">复制邀请链接</button>
+          </div>
+          <div id="coopPeerLine" class="coop-peer-line">等待队友加入…</div>
+          <div class="coop-actions">
+            <button id="btnCoopStart" class="cta-btn compact"><span class="cta-copy"><b>开始组队战斗</b><em>IGNITE TOGETHER</em></span></button>
+            <button id="btnCoopBack" class="ghost-btn wide">返回主菜单</button>
+          </div>
+        </div>
+        <div class="coop-wait hidden" id="coopWait">
+          <div class="coop-wait-title" id="coopWaitTitle">等待房主开始…</div>
+          <div class="coop-wait-sub" id="coopWaitSub"></div>
+          <div class="coop-actions">
+            <button id="btnCoopLeave" class="ghost-btn wide">离开队伍</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div id="coopDown" class="coop-down hidden">你已倒下 · 等待重新部署…</div>
 
     <!-- ============================== LOADING ============================== -->
     <div id="screenLoading" class="screen loading">
